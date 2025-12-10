@@ -23,7 +23,7 @@ export class ObjectDetectionComponent {
   });
 
   private readonly _objectDetectionService = inject(ObjectDetectionService);
-  isPredicting = this._objectDetectionService.isPredicting;
+  isPredicting = this._objectDetectionService.isPredecting;
 
   constructor() {
     effect(() => {

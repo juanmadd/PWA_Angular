@@ -30,6 +30,7 @@ export class CheckUpdateComponent implements OnInit {
   private readonly _document = inject(DOCUMENT);
 
   ngOnInit(): void {
+    this.updateAvailable.set(true);
     if (this._swUpdate.isEnabled) {
       this._swUpdate.versionUpdates.subscribe((evt: VersionEvent) => {
         if (evt.type === VERSION_READY) {
