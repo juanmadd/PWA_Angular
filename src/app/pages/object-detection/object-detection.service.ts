@@ -1,42 +1,41 @@
 import * as mobilenet from '@tensorflow-models/mobilenet';
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, resolveForwardRef, signal } from '@angular/core';
 import { Prediction } from '@pages/object-detection/models/prediction.interface';
-import * as tf from '@tensorflow/tfjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ObjectDetectionService {
-  isPredicting = signal<boolean>(false);
-  isPredictingReadonly = this.isPredicting.asReadonly();
 
+  //Una señal pública para saber si está en curso una predicción
+  isPredecting = signal(false);
+
+  //Privada. Almacenará el modelo MobileNet.
   private readonly _model = signal<mobilenet.MobileNet | null>(null);
 
-  async loadModel() {
-    try {
-      await tf.setBackend('webgl');
-      this.isPredicting.set(true);
-      const loadedModel = await mobilenet.load({ version: 2, alpha: 1.0 });
+  //Método para cargar el modelo. Este método cargará el modelo de MobileNet y lo almacenará en la propiedad model
+  async loadModel(){
+    try{
+      this.isPredecting.set(true);
+      const loadedModel = await mobilenet.load({version: 2, alpha: 1.0});
       this._model.set(loadedModel);
-      this.isPredicting.set(false);
-    } catch (error) {
+      this.isPredecting.set(false);
+    } catch (error){
       console.error('Error loading model', error);
     }
   }
 
-
+  //Método para predecir imágenes. Predice qué objetos hay en la imagen proporcionada
   async predict(image: HTMLImageElement): Promise<Prediction[]>{
-    this.isPredicting.set(true);
-    try {
+    this.isPredecting.set(true);
+    try{
       await new Promise((resolve) => (image.onload = resolve));
       return await this._model()?.classify(image) ?? [];
-    } catch (error) {
+    } catch(error){
       console.log(error);
-      return [];
-    } finally {
-      this.isPredicting.set(false)
+      this.isPredecting.set(false);
+      return []; 
     }
   }
-
 }
