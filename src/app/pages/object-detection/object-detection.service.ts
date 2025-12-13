@@ -2,6 +2,7 @@ import * as mobilenet from '@tensorflow-models/mobilenet';
 
 import { Injectable, resolveForwardRef, signal } from '@angular/core';
 import { Prediction } from '@pages/object-detection/models/prediction.interface';
+import * as tf from '@tensorflow/tfjs';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +18,7 @@ export class ObjectDetectionService {
   //Método para cargar el modelo. Este método cargará el modelo de MobileNet y lo almacenará en la propiedad model
   async loadModel(){
     try{
+      await tf.setBackend('webgl');
       this.isPredecting.set(true);
       const loadedModel = await mobilenet.load({version: 2, alpha: 1.0});
       this._model.set(loadedModel);
@@ -34,8 +36,9 @@ export class ObjectDetectionService {
       return await this._model()?.classify(image) ?? [];
     } catch(error){
       console.log(error);
-      this.isPredecting.set(false);
       return []; 
+    } finally {
+      this.isPredecting.set(false); 
     }
   }
 }
